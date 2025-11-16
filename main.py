@@ -15,15 +15,16 @@ euron_data = db["euron_coll"]
 app = FastAPI()
 
 class eurondata(BaseModel):
-    name : str
-    phone : int
-    city : str
-    course : str
+    name: str
+    phone: int
+    city: str
+    course: str
+    
+@app.post("/euron/insert")    
+async def euron_data_insert_helper(data:eurondata):
+    result  = await euron_data.insert_one(data.dict())
+    return str(result.inserted_id)
 
-@app.post("/euron/insert")
-async def euron_data_insert(data:eurondata):
-    result = await euron_data.insert_one(data.dict())
-    return str(result)
 
 def euron_helper(doc):
     doc["id"] = str(doc["_id"])
@@ -38,3 +39,13 @@ async def get_euron_data():
     async for document in cursor:
         iterms.append(euron_helper(document))
     return iterms
+    
+    
+@app.get("/euron/showdata")
+async def show_euron_data():
+    iterms = []
+    cursor = euron_data.find({})
+    async for document in cursor:
+        iterms.append(euron_helper(document))
+    return iterms
+    
